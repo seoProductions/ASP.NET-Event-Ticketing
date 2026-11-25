@@ -109,7 +109,7 @@
         var client = HttpFactory.CreateClient("API");
 
         var response = await client.PostAsJsonAsync(
-            "Login",
+            $"/purchase/{id}+{quantity}",
             new PurchaseItem
             {
                 ID = this.id,
