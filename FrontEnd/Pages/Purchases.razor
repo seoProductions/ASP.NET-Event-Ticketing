@@ -1,0 +1,153 @@
+﻿@page "/Purchases"
+
+@using Microsoft.AspNetCore.Authorization
+@using FrontEnd.DTOs
+
+@attribute [Authorize(Roles = "admin,organizer,customer")]
+
+<PageTitle>Ticket Purchases</PageTitle>
+
+<h3 class="mb-4">My Ticket Purchases</h3>
+
+<p class="text-muted">
+    Here you can view your purchased event tickets.
+</p>
+
+@if (purchases.Count == 0)
+{
+    <div class="alert alert-info">
+        You haven't purchased any tickets yet!
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var purchase in purchases)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+
+                        <h5 class="card-title">
+                            @purchase.Event.Title
+                        </h5>
+
+                        <p class="text-muted mb-3">
+                            @purchase.Event.Description
+                        </p>
+
+                        <hr />
+
+                        <p>
+                            <strong>Location:</strong>
+                            @purchase.Event.Location
+                        </p>
+
+                        <p>
+                            <strong>Event Date:</strong>
+                            @purchase.Event.EventDate.ToString("MMM dd, yyyy - hh:mm tt")
+                        </p>
+
+                        <p>
+                            <strong>Price per Ticket:</strong>
+                            @purchase.Event.Price.ToString("C")
+                        </p>
+
+                        <p>
+                            <strong>Tickets Purchased:</strong>
+                            @purchase.TicketsBought
+                        </p>
+
+                        <p>
+                            <strong>Purchase Date:</strong>
+                            @purchase.PurchaseDate.ToString("MMM dd, yyyy")
+                        </p>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong>Total Paid:</strong>
+                            <h5 class="text-success mb-0">
+                                @((purchase.Event.Price * purchase.TicketsBought).ToString("C"))
+                            </h5>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    // Example purchase model
+    public class PurchaseDto
+    {
+        public EventDto Event { get; set; } = new();
+
+        public int TicketsBought { get; set; }
+
+        public DateTime PurchaseDate { get; set; }
+    }
+
+    // Example data (replace with API data later)
+    private List<PurchaseDto> purchases = new()
+    {
+        new PurchaseDto
+        {
+            Event = new EventDto
+            {
+                Id = 1,
+                OrganizerId = 2,
+                Title = "Spring Coding Workshop",
+                Description = "Learn the fundamentals of modern web development.",
+                Location = "Room 204",
+                EventDate = new DateTime(2026, 12, 15, 14, 0, 0),
+                Price = 25.00m,
+                TotalTickets = 60,
+                AvailableTickets = 58,
+                CreatedAt = new DateTime(2026, 11, 9)
+            },
+            TicketsBought = 2,
+            PurchaseDate = new DateTime(2026, 11, 20)
+        },
+
+        new PurchaseDto
+        {
+            Event = new EventDto
+            {
+                Id = 2,
+                OrganizerId = 2,
+                Title = "Tech Career Fair",
+                Description = "Meet employers and explore technology career opportunities.",
+                Location = "Student Union",
+                EventDate = new DateTime(2026, 12, 22, 10, 0, 0),
+                Price = 10.00m,
+                TotalTickets = 100,
+                AvailableTickets = 99,
+                CreatedAt = new DateTime(2026, 11, 9)
+            },
+            TicketsBought = 1,
+            PurchaseDate = new DateTime(2026, 11, 21)
+        },
+
+        new PurchaseDto
+        {
+            Event = new EventDto
+            {
+                Id = 3,
+                OrganizerId = 3,
+                Title = "Campus Acoustic Night",
+                Description = "Enjoy live acoustic performances from local musicians.",
+                Location = "Main Hall",
+                EventDate = new DateTime(2027, 1, 10, 19, 0, 0),
+                Price = 15.00m,
+                TotalTickets = 80,
+                AvailableTickets = 75,
+                CreatedAt = new DateTime(2026, 11, 10)
+            },
+            TicketsBought = 5,
+            PurchaseDate = new DateTime(2026, 11, 22)
+        }
+    };
+}

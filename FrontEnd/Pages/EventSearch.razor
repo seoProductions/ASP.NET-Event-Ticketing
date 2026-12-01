@@ -8,9 +8,7 @@
 @inject IHttpClientFactory HttpFactory
 @inject NavigationManager Navigation
 
-@*
-@attribute [Authorize(Roles = "customer,organizer,admin")]
-*@
+@attribute [Authorize(Roles = "admin,organizer,customer")]
 
 <PageTitle>Search Events</PageTitle>
 

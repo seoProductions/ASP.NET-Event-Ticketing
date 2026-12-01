@@ -42,26 +42,27 @@
     {   
         <h3>Please enter your info below:</h3>
 
-        <p>Username</p>
-        <textarea  cols="10"></textarea>
-        <p>Name</p>
-        <textarea  cols="10" ></textarea>
-        <p>LastName</p>
-        <textarea  cols="10" ></textarea>		
-        <p>Password</p>
-        <textarea  cols="10"></textarea>
+        <input placeholder="First Name" />
+        <input placeholder="Last Name" />
+        <input @bind="username" placeholder="Username" />
         
-        <br>		
-        <br>
+        <input @bind="password"
+               type="password"
+               placeholder="Password" />
 
+        <br>
         <button class="btn btn-success" @onclick="LoginUser" Match="NavLinkMatch.All">
-            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Login
+            <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Sign Up!
         </button>
         
     }	
     <br>
     <p>@message</p>
 	
+    <h3> Ready to go?</h3>
+    <button class="btn btn-success" @onclick="LogoutUser" Match="NavLinkMatch.All">
+        <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Sign Out
+    </button>
 </div>
 
 @code {
@@ -102,6 +103,8 @@
             message = "Login failed.";
             return;
         }
+        
+        
 
         Auth.SetToken(result.Token);
 
@@ -120,4 +123,32 @@
                 break;
         }
     }
+    
+    
+    private async Task LogoutUser()
+    {
+        try
+        {
+            // Create API client.
+            // JwtAuthHandler automatically attaches the JWT.
+            var client = HttpFactory.CreateClient("API");
+
+            // Send POST request to backend /logout.
+            await client.PostAsync("logout", null);
+        }
+        catch (HttpRequestException ex)
+        {
+            Console.WriteLine($"Logout API error: {ex.Message}");
+        }
+        finally
+        {
+            // Always clear the local login session,
+            // even if the backend cannot be reached.
+            Auth.Logout();
+
+            // Redirect to login page.
+            Navigation.NavigateTo("/Login", forceLoad: true);
+        }
+    }
+
 }
