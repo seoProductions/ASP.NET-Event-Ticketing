@@ -1,4 +1,5 @@
-﻿using BackEnd.DatabaseModels;
+﻿
+using BackEnd.DatabaseModels;
 using BackEnd.DTOs;
 using Microsoft.EntityFrameworkCore;
 using System.IdentityModel.Tokens.Jwt;
@@ -12,6 +13,9 @@ public static class AuthEndpoints
     public static void RegisterAuthEndpoints(this WebApplication app)
     {
         app.MapPost("/login", Login);
+
+        app.MapPost("/logout", Logout)
+            .RequireAuthorization();
     }
 
     static async Task<IResult> Login(
@@ -55,7 +59,12 @@ public static class AuthEndpoints
 
             new Claim(
                 ClaimTypes.Role,
-                role)
+                role),
+
+            // Unique identifier for token revocation
+            new Claim(
+                JwtRegisteredClaimNames.Jti,
+                Guid.NewGuid().ToString())
         };
 
         // Signing key
@@ -83,5 +92,31 @@ public static class AuthEndpoints
             user.Username,
             role
         ));
+    }
+
+    static IResult Logout(
+        HttpContext context,
+        TokenRevocationService revocationService)
+    {
+        // Get the authenticated JWT ID
+        var tokenId = context.User.FindFirst(
+            JwtRegisteredClaimNames.Jti)?.Value;
+
+        if (string.IsNullOrEmpty(tokenId))
+            return Results.Unauthorized();
+
+        // Get token expiration
+        var expirationClaim = context.User.FindFirst(
+            JwtRegisteredClaimNames.Exp)?.Value;
+
+        if (!long.TryParse(expirationClaim, out var expiration))
+            return Results.Unauthorized();
+
+        var expiresAt = DateTimeOffset.FromUnixTimeSeconds(expiration);
+
+        // Revoke the token
+        revocationService.Revoke(tokenId, expiresAt);
+
+        return Results.NoContent();
     }
 }

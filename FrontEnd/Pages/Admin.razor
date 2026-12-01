@@ -1,0 +1,169 @@
+﻿@page "/Admin"
+
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+@attribute [Authorize(Roles = "admin")]
+
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<PageTitle>Admin Dashboard</PageTitle>
+
+<h2>Admin Dashboard</h2>
+
+@if (isLoading)
+{
+    <p>Loading dashboard...</p>
+}
+else
+{
+    <h4>Welcome back, @username!</h4>
+    <p>Manage your website, users, and events.</p>
+
+    <hr />
+
+    <div class="row">
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h5>Total Users</h5>
+                <h2>0</h2>
+                <p>Registered users</p>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h5>Total Events</h5>
+                <h2>0</h2>
+                <p>Website events</p>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h5>Tickets Sold</h5>
+                <h2>0</h2>
+                <p>Total transactions</p>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card p-3">
+                <h5>Suspended Users</h5>
+                <h2>0</h2>
+                <p>Currently suspended</p>
+            </div>
+        </div>
+
+    </div>
+
+    <hr />
+
+    <h4>Website Management</h4>
+
+    <div class="row">
+
+        <div class="col-md-6 mb-3">
+            <div class="card p-3">
+                <h5>Manage Website Users</h5>
+
+                <p>
+                    View registered users, manage their roles,
+                    and update account permissions.
+                </p>
+
+                <button class="btn btn-primary"
+                        @onclick="ManageUsers">
+                    Manage Users
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card p-3">
+                <h5>Suspended User List</h5>
+
+                <p>
+                    Review users who have been suspended
+                    from accessing the website.
+                </p>
+
+                <button class="btn btn-danger"
+                        @onclick="ViewSuspendedUsers">
+                    View Suspended Users
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-6 mb-3">
+            <div class="card p-3">
+                <h5>Manage Events</h5>
+
+                <p>
+                    Review, edit, or remove events
+                    created by organizers.
+                </p>
+
+                <button class="btn btn-primary"
+                        @onclick="ManageEvents">
+                    Manage Events
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <hr />
+
+    <h4>Website Events</h4>
+
+    <div class="card p-4">
+
+        <h5>No tickets created yet!</h5>
+
+        <p>
+            There are currently no event tickets to display.
+        </p>
+
+        <button class="btn btn-primary"
+                @onclick="ManageEvents">
+            Manage Events
+        </button>
+
+    </div>
+}
+
+@code {
+
+    private string username = "Admin";
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        username = user.Identity?.Name ?? "Admin";
+
+        isLoading = false;
+    }
+
+    private void ManageUsers()
+    {
+        Navigation.NavigateTo("/ManageUsers");
+    }
+
+    private void ViewSuspendedUsers()
+    {
+        Navigation.NavigateTo("/SuspendedUsers");
+    }
+
+    private void ManageEvents()
+    {
+        Navigation.NavigateTo("/ManageEvents");
+    }
+}

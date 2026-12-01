@@ -4,17 +4,24 @@
 
     <Found Context="routeData">
 
-        <AuthorizeRouteView
-            RouteData="@routeData"
-            DefaultLayout="@typeof(MainLayout)">
+        <AuthorizeRouteView RouteData="@routeData"
+                            DefaultLayout="@typeof(MainLayout)">
 
             <NotAuthorized>
                 <h3>Access Denied</h3>
-                <p>You don't have permission to view this page.</p>
-                <a href="/login">Go to Login</a>
+                <p>You don't have permission to access this page.</p>
+
+                <a href="/Login">Return to Login</a>
             </NotAuthorized>
 
+            <Authorizing>
+                <p>Checking permissions...</p>
+            </Authorizing>
+
         </AuthorizeRouteView>
+
+        <FocusOnNavigate RouteData="@routeData"
+                         Selector="h1" />
 
     </Found>
 

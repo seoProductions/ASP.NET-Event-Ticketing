@@ -1,4 +1,7 @@
-﻿@inherits LayoutComponentBase
+﻿
+@inherits LayoutComponentBase
+@using Microsoft.AspNetCore.Components.Authorization
+
 <div class="page">
     <div class="sidebar">
         <NavMenu />
@@ -6,7 +9,17 @@
 
     <main>
         <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">Software Security</a>
+            
+            <a href="https://github.com/seoProductions/ASP.NET-Event-Ticketing" target="_blank">View the Github Repo!  </a>
+
+            <AuthorizeView>
+                <Authorized Context="authState">
+                    <span>
+                        Logged in as <strong>@authState.User.Identity?.Name </strong>
+                    </span>
+                </Authorized>
+            </AuthorizeView>
+
         </div>
 
         <article class="content px-4">
@@ -14,3 +27,5 @@
         </article>
     </main>
 </div>
+
+

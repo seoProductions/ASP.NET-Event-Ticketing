@@ -7,6 +7,7 @@ using BackEnd;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,7 +30,7 @@ builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
-// Add Database
+// Add Database Connection
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseMySql(
@@ -39,32 +40,64 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 
 // Add JWT
+
 builder.Services.AddAuthentication(
         JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
-        options.TokenValidationParameters = new TokenValidationParameters
+        options.TokenValidationParameters =
+            new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidateAudience = true,
+                ValidateLifetime = true,
+                ValidateIssuerSigningKey = true,
+
+                ValidIssuer = builder.Configuration["Jwt:Issuer"],
+                ValidAudience = builder.Configuration["Jwt:Audience"],
+
+                IssuerSigningKey = new SymmetricSecurityKey(
+                    Convert.FromBase64String(
+                        builder.Configuration["Jwt:Key"]!)),
+
+                RoleClaimType = ClaimTypes.Role,
+                NameClaimType = ClaimTypes.Name
+            };
+
+        // Reject tokens that have been logged out.
+        options.Events = new JwtBearerEvents
         {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+            OnTokenValidated = context =>
+            {
+                var tokenId = context.Principal?
+                    .FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
 
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidAudience = builder.Configuration["Jwt:Audience"],
+                if (string.IsNullOrEmpty(tokenId))
+                {
+                    context.Fail("JWT is missing its token ID.");
+                    return Task.CompletedTask;
+                }
 
-            IssuerSigningKey = new SymmetricSecurityKey(
-                Convert.FromBase64String(
-                    builder.Configuration["Jwt:Key"]!)),
+                var revocationService = context.HttpContext
+                    .RequestServices
+                    .GetRequiredService<TokenRevocationService>();
 
-            RoleClaimType = ClaimTypes.Role,
-            NameClaimType = ClaimTypes.Name
+                if (revocationService.IsRevoked(tokenId))
+                {
+                    context.Fail("This JWT has been revoked.");
+                }
+
+                return Task.CompletedTask;
+            }
         };
     });
 
 builder.Services.AddAuthorization();
 
+builder.Services.AddSingleton<TokenRevocationService>();
+
 var app = builder.Build();
+
 
 // JWT
 app.UseAuthentication();
