@@ -11,14 +11,10 @@ public static class ApiEndpoints
     public static void RegisterApiEndpoints(this WebApplication app)
     {
         app.MapGet("/search", GetEventSearch);
-        //.RequireAuthorization("customer,organizer,admin");
-
 
         app.MapGet("/search/{id:int}", GetEventData);
-        //.RequireAuthorization("customer,organizer,admin");
 
         app.MapPost("/purchase/{id:int}+{quantity:int}", PurchaseItem);
-        //.RequireAuthorization("customer,organizer,admin");
 
         
         // Test organizer authentication
@@ -26,14 +22,14 @@ public static class ApiEndpoints
             {
                 return Results.Ok("Welcome Organizer!");
             })
-            .RequireAuthorization(policy => policy.RequireRole("organizer"));
+            ;//.RequireAuthorization(policy => policy.RequireRole("organizer"));
         
         // Test admin authentication
         app.MapGet("/admin/", () =>
             {
                 return Results.Ok("Welcome Admin!");
             })
-            .RequireAuthorization(policy => policy.RequireRole("admin"));
+            ;//.RequireAuthorization(policy => policy.RequireRole("admin"));
         
         
         app.MapGet("/admin/delete/{id}", () =>
@@ -71,15 +67,18 @@ public static class ApiEndpoints
         Decimal price = events.Price;
         Decimal totalTransaction = request.quantity * price;
 
-        if (events.AvailableTickets > 0)
-            events.AvailableTickets--;
+        if (events.AvailableTickets > 0 && 
+            request.quantity > 0 &&
+            events.AvailableTickets - request.quantity > 0)
+            
+            events.AvailableTickets -= request.quantity;
         else
         {
             return Results.BadRequest();
         }
 
         db.Events.Update(events);
-        int save = await db.SaveChangesAsync();
+        var save = await db.SaveChangesAsync();
         
         // todo check if database transaction is valid
         return Results.Ok();

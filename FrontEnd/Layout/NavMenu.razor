@@ -1,4 +1,7 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿
+@using Microsoft.AspNetCore.Components.Authorization
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">Event Ticketing</a>
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
@@ -9,25 +12,51 @@
 
 <div class="@NavMenuCssClass nav-scrollable" @onclick="ToggleNavMenu">
     <nav class="nav flex-column">
+
+        <!-- Home (All Users) -->
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span>
+                Home
             </NavLink>
         </div>
+
+        <!-- Event Search (All Users) -->
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="EventSearch">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Event Search
+                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span>
+                Event Search
             </NavLink>
         </div>
-        
-        @*
+
+        <!-- Ticket Purchases (All Users) -->
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Checkout">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Checkout
+            <NavLink class="nav-link" href="Purchases">
+                <span class="bi bi-ticket-perforated-fill" aria-hidden="true"></span>
+                Ticket Purchases
             </NavLink>
         </div>
-        *@
-        
+
+        <!-- Organizer Dashboard (Organizers Only) -->
+        <AuthorizeView Roles="organizer">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="organizer">
+                    <span class="bi bi-speedometer2" aria-hidden="true"></span>
+                    Organizer Dashboard
+                </NavLink>
+            </div>
+        </AuthorizeView>
+
+        <!-- Admin Dashboard (Admins Only) -->
+        <AuthorizeView Roles="admin">
+            <div class="nav-item px-3">
+                <NavLink class="nav-link" href="admin">
+                    <span class="bi bi-shield-lock-fill" aria-hidden="true"></span>
+                    Admin Dashboard
+                </NavLink>
+            </div>
+        </AuthorizeView>
+
     </nav>
 </div>
 

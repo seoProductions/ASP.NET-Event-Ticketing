@@ -7,9 +7,8 @@
 @inject IHttpClientFactory HttpFactory
 @inject NavigationManager Navigation
 
-@*
-@attribute [Authorize(Roles = "customer,organizer,admin")]
-*@
+
+@attribute [Authorize(Roles = "admin,organizer,customer")]
 
 <PageTitle>Checkout</PageTitle>
 
@@ -66,8 +65,8 @@
     public int quantity { get; set; }
 
     public bool isLoading = true;
-    public string errorMessage;
-    public string sucessMessage;
+    public string? errorMessage;
+    public string? sucessMessage;
     public decimal total = 0;
     private EventDto? outEvent;
     
@@ -109,7 +108,7 @@
         var client = HttpFactory.CreateClient("API");
 
         var response = await client.PostAsJsonAsync(
-            "Login",
+            $"/purchase/{id}+{quantity}",
             new PurchaseItem
             {
                 ID = this.id,

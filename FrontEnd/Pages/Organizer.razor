@@ -1,0 +1,102 @@
+﻿
+@page "/Organizer"
+
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+
+@attribute [Authorize(Roles = "organizer")]
+
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<PageTitle>Organizer Dashboard</PageTitle>
+
+<h2>Organizer Dashboard</h2>
+
+@if (isLoading)
+{
+    <p>Loading dashboard...</p>
+}
+else
+{
+    <h4>Welcome back, @username!</h4>
+    <p>Manage your events and ticket sales here.</p>
+
+    <hr />
+
+    <div class="row">
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>My Events</h5>
+                <h2>0</h2>
+                <p>Events created</p>
+
+                <button class="btn btn-primary"
+                        @onclick="GoToCreateEvent">
+                    Create Event
+                </button>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Tickets Sold</h5>
+                <h2>0</h2>
+                <p>Total tickets sold</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card p-3">
+                <h5>Revenue</h5>
+                <h2>$0.00</h2>
+                <p>Total earnings</p>
+            </div>
+        </div>
+
+    </div>
+
+    <hr />
+
+    <h4>My Created Events</h4>
+
+    <div class="card p-4">
+
+        <h5>No tickets created yet!</h5>
+
+        <p>
+            You haven't created any events yet.
+            Start by creating your first event!
+        </p>
+
+        <button class="btn btn-success"
+                @onclick="GoToCreateEvent">
+            + Create Your First Event
+        </button>
+
+    </div>
+}
+
+@code {
+
+    private string username = "Organizer";
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthProvider.GetAuthenticationStateAsync();
+
+        var user = authState.User;
+
+        username = user.Identity?.Name ?? "Organizer";
+
+        isLoading = false;
+    }
+
+    private void GoToCreateEvent()
+    {
+        Navigation.NavigateTo("/CreateEvent");
+    }
+}
